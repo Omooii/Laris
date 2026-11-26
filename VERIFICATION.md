@@ -374,3 +374,57 @@ Devpost submission text (deadline Tue 1 Dec 2026 05:00 WIB).
   recovers, switching back is a one-line `CLOUD_MODEL` change.
 - AI answer language varies (Indonesian insights, English chat in these runs);
   the app does not force a language. Minor.
+- Insights answers can contain single-asterisk emphasis (`*Selamat pagi*`,
+  `*warung*`) that renders literally — `mdLite()` handles `**bold**` and
+  `* ` bullets only. Cosmetic; visible in the demo video's insights frame.
+
+---
+
+# Demo video — Thu 26 Nov 2026, ~22:40–22:55 WIB (UTC 15:40–15:55)
+
+- **File:** `demo/laris-demo.mp4` — 1280×720, 10 fps, H.264 + AAC, **1 min
+  53 s (113.0 s, 3.2 MB)**, within the 3:00 Devpost limit.
+- **How recorded:** real app in a real headless Chrome 159 (same persistent
+  profile `/tmp/laris-verify/profile` + forwarder as the verification runs),
+  captured via CDP screencast (`Page.startScreencast`, JPEG) piped to system
+  ffmpeg at 10 fps — no slideshow, no mocked answers. Two segments recorded
+  separately and concatenated (A: dashboard + add-by-free-text, 44.1 s;
+  B: insights + ask + hybrid panel, 63.8 s). English narration (TTS, one
+  voice) mixed in at the matching timestamps; fade in/out at both ends.
+- **Why not Playwright `recordVideo`:** it hangs `launchPersistentContext`
+  in this VM — the recorder spawns an ffmpeg binary that `playwright-core`
+  does not bundle (verified: launch stuck, two runs killed at ~180 s with
+  `TargetClosedError`, no video file written). The CDP screencast path uses
+  the proven launch path and worked first try.
+- **What it shows (all real, verified from the timeline logs):**
+  - Dashboard, real seed totals (today Rp 300.000 / Rp 60.000 / Rp 240.000;
+    month Rp 8.140.000 in / Rp 4.385.000 out / Rp 3.755.000 net).
+  - Free text "sold 10 packs coffee at 5000 each" → real Gemini answer in
+    12.6 s, badge **Cloud · Gemini Flash**, preview "coffee — Trading,
+    10 × Rp 5.000 = Rp 50.000", confirmed and saved (ledger 103 → 104,
+    today's income Rp 300.000 → Rp 350.000).
+  - Weekly insights, real answer in 14.2 s with badge, grounded in the
+    ledger (Snacks 2,340,000 IDR, Drinks 1,440,000, Daily goods 1,290,000;
+    household reserve Rp 1,500,000; month net Rp 3,755,000).
+  - Ask Laris "What should I restock this week?", real answer in 9.6 s with
+    badge (top 5 sellers with figures, 150,000 IDR capital reminder).
+  - "How hybrid works" panel and the status line "On-device AI: not
+    available on this device — cloud fallback will be used."
+- **Frame checks (8 frames extracted and viewed):** 5 s dashboard,
+  12 s donut + add form, 32 s AI preview + badge, 41 s updated dashboard
+  (Rp 350.000), 65 s insights answer + badge, 85 s ask answer + badge,
+  97 s hybrid panel, 105 s status line. All correct.
+- **Audio checks:** narration clips synthesized from the scripted English
+  text (TTS, production voice); mixed at 0.5 / 8 / 20 / 40 / 50 / 76 /
+  94.5 / 109.5 s. Level check on the final mix: speech windows −26.8 /
+  −29.3 / −27.7 dB mean, gaps −91 dB (silence) — placement confirmed. No
+  local speech-to-text model exists on this VM, so the audio was not
+  machine-re-transcribed; intelligibility rests on the known TTS source
+  text plus the placement/level checks.
+- **Seed restored after recording:** ledger back to pristine 103 entries
+  (today Rp 300.000) — the video's coffee entry was removed.
+- **Recording scripts (scratch, not in repo):**
+  `/tmp/laris-verify/record-screencast.js` (segments a/b),
+  `/tmp/laris-verify/video-a.mp4`, `/tmp/laris-verify/video-b.mp4`,
+  `/tmp/laris-verify/demo-video-only.mp4`, narration in
+  `/tmp/laris-verify/narration/` (n1–n8.mp3).

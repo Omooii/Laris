@@ -3,9 +3,9 @@
 **Tagline:** Plain-language bookkeeping for small traders, with hybrid AI that
 always says which backend answered.
 
-**Video:** [Demo video — YouTube link to be added]
+**Video:** https://youtu.be/_i4va4KVoCY
 **Live demo:** [URL to be added]
-**Public repo:** [GitHub URL to be added]
+**Public repo:** https://github.com/Omooii/Laris
 **Track:** #BuildHybridAI 2026 (Google Firebase)
 
 ---
@@ -86,7 +86,7 @@ four attempts over ~30 minutes. `gemini-3.5-flash-lite` answers reliably.
 ## How to run it (for judges)
 
 ```bash
-git clone <repo URL>
+git clone https://github.com/Omooii/Laris
 cd laris
 npm install
 npm run dev      # http://localhost:5173
