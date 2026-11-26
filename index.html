@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Laris — Smart Ledger for Small Traders</title>
+    <!-- Inline SVG favicon (B-3): without this the browser requests
+         /favicon.ico on every load and logs a 404 console error. -->
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f7d4f'/%3E%3Ctext x='16' y='23' font-size='20' font-family='sans-serif' font-weight='bold' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="hero">
+        <h1>Laris</h1>
+        <p class="tagline">Smart Ledger for Small Traders</p>
+        <p id="hybrid-status" data-testid="hybrid-status" class="hybrid-status">
+          Checking on-device AI&hellip;
+        </p>
+        <p id="config-notice" class="notice" hidden>
+          Firebase not configured &mdash; add your config in
+          <code>src/firebase-config.js</code>. AI features are disabled; the
+          manual ledger below still works.
+        </p>
+      </header>
+
+      <section class="card" aria-labelledby="dash-title">
+        <h2 id="dash-title">Today &amp; this week</h2>
+        <div class="stats">
+          <div class="stat">
+            <span class="stat-label">Today&rsquo;s income</span>
+            <strong id="stat-today-income" class="stat-value income">&ndash;</strong>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Today&rsquo;s expense</span>
+            <strong id="stat-today-expense" class="stat-value expense">&ndash;</strong>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Today&rsquo;s profit</span>
+            <strong id="stat-today-profit" class="stat-value">&ndash;</strong>
+          </div>
+          <div class="stat">
+            <span class="stat-label">This week&rsquo;s profit</span>
+            <strong id="stat-week-profit" class="stat-value">&ndash;</strong>
+          </div>
+          <div class="stat">
+            <span class="stat-label">This week</span>
+            <span id="stat-week-detail" class="stat-sub">&ndash;</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">This month&rsquo;s profit</span>
+            <strong id="stat-month-profit" class="stat-value">&ndash;</strong>
+          </div>
+          <div class="stat">
+            <span class="stat-label">This month</span>
+            <span id="stat-month-detail" class="stat-sub">&ndash;</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Revolving capital</span>
+            <strong id="stat-capital" class="stat-value">&ndash;</strong>
+          </div>
+        </div>
+        <p id="capital-note" class="hint"></p>
+        <p id="month-note" class="hint"></p>
+        <h3>Top-selling items</h3>
+        <div id="chart-top-items" class="chart"></div>
+        <h3>Top expense categories</h3>
+        <div id="chart-top-expenses" class="chart"></div>
+      </section>
+
+      <section class="card" aria-labelledby="add-title">
+        <h2 id="add-title">Add a transaction</h2>
+
+        <label class="field-label" for="add-text-input">
+          Describe it in your own words
+        </label>
+        <div class="row">
+          <input
+            id="add-text-input"
+            data-testid="add-text-input"
+            type="text"
+            placeholder="e.g. sold 10 packs coffee at 5000 each"
+            autocomplete="off"
+          />
+          <button id="categorize-btn" data-testid="categorize-btn" type="button">
+            Add with AI
+          </button>
+        </div>
+        <p id="ai-status" class="hint" aria-live="polite"></p>
+        <div id="ai-preview" class="ai-preview" hidden></div>
+
+        <div class="divider"><span>or enter it manually</span></div>
+
+        <form id="quick-form" data-testid="quick-form">
+          <div class="form-grid">
+            <label>
+              Type
+              <select id="qf-kind" data-testid="qf-kind">
+                <option value="income">Income (sale)</option>
+                <option value="expense">Expense (stock / cost)</option>
+              </select>
+            </label>
+            <label>
+              Item
+              <input id="qf-item" data-testid="qf-item" type="text" required placeholder="e.g. Coffee sachet" />
+            </label>
+            <label>
+              Category
+              <select id="qf-category" data-testid="qf-category"></select>
+            </label>
+            <label>
+              Qty
+              <input id="qf-qty" data-testid="qf-qty" type="number" min="1" step="1" value="1" required />
+            </label>
+            <label>
+              Unit price (IDR)
+              <input id="qf-price" data-testid="qf-price" type="number" min="0" step="1" required placeholder="5000" />
+            </label>
+          </div>
+          <div class="row">
+            <button id="qf-submit" data-testid="qf-submit" type="submit">Save transaction</button>
+            <button id="qf-cancel-edit" type="button" hidden>Cancel edit</button>
+          </div>
+          <p id="qf-status" class="hint" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section class="card" aria-labelledby="ledger-title">
+        <h2 id="ledger-title">Ledger</h2>
+        <p class="hint">
+          Stored only on this device (localStorage).
+          <button id="reset-seed-btn" type="button" class="link-btn">Reset to sample data</button>
+        </p>
+        <ul id="ledger-list" class="ledger"></ul>
+      </section>
+
+      <section class="card" aria-labelledby="advice-title">
+        <h2 id="advice-title">Smart advice</h2>
+        <p class="hint">
+          Weekly insights and Ask Laris run in the cloud (Gemini Flash) over a
+          compact summary of your ledger &mdash; never your full transaction list.
+        </p>
+        <button id="insights-btn" data-testid="insights-btn" type="button">
+          Get weekly insights
+        </button>
+        <div id="insights-out" class="ai-answer" aria-live="polite"></div>
+
+        <h3>Ask Laris</h3>
+        <div id="chat-log" class="chat-log" aria-live="polite"></div>
+        <div class="row">
+          <input
+            id="ask-input"
+            data-testid="ask-input"
+            type="text"
+            placeholder="e.g. What should I restock this week?"
+            autocomplete="off"
+          />
+          <button id="ask-btn" data-testid="ask-btn" type="button">Ask</button>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="hybrid-title">
+        <h2 id="hybrid-title">How hybrid works</h2>
+        <ul class="how-list">
+          <li>
+            <strong>On-device (Gemini Nano):</strong> reading your free-text
+            entries happens on this device when it supports it, so your daily
+            sales notes stay private and work even with a weak connection.
+          </li>
+          <li>
+            <strong>Cloud (Gemini Flash):</strong> heavier analysis &mdash;
+            weekly insights and the Ask Laris chat &mdash; runs in the cloud,
+            where the bigger model can see the bigger picture.
+          </li>
+          <li>
+            <strong>Honest badges:</strong> every AI answer carries a badge
+            showing which backend <em>actually</em> served it, read from the
+            response itself &mdash; never from what was requested.
+          </li>
+        </ul>
+        <p class="hint">
+          Built for a real family-run trade &mdash; Tatang runs the trading
+          five days a week, helped by his wife on trading days.
+        </p>
+      </section>
+
+      <footer class="footer">
+        <p>
+          Laris v1 &middot; Built for #BuildHybridAI 2026 &middot; Data stays in
+          your browser unless you connect Firebase AI.
+        </p>
+      </footer>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

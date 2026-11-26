@@ -1,0 +1,1 @@
+{"dependencies":{"firebase":"^13.0.0"},"description":"Laris — Smart Ledger for Small Traders. Hybrid AI (on-device Gemini Nano + cloud Gemini Flash) via Firebase AI Logic.","devDependencies":{"vite":"^6.0.0"},"name":"laris","private":true,"scripts":{"build":"vite build","dev":"vite","preview":"vite preview"},"type":"module","version":"1.0.0"}
