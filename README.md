@@ -7,6 +7,14 @@ honest labels about which AI did the work. Laris is built for a real
 family-run trade — Tatang runs the trading five days a week, helped by
 his wife on trading days.
 
+## Links
+
+- **Live app:** https://omooii.github.io/Laris/
+- **Demo video:** https://youtu.be/_i4va4KVoCY
+- **Devpost submission:** https://devpost.com/software/laris-smart-ledger-for-small-traders
+
+Submitted to **#BuildHybridAI 2026** on 26 Nov 2026; judging 10–16 Dec 2026.
+
 ## Run it
 
 ```bash

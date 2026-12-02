@@ -4,7 +4,7 @@
 always says which backend answered.
 
 **Video:** https://youtu.be/_i4va4KVoCY
-**Live demo:** [URL to be added]
+**Live demo:** https://omooii.github.io/Laris/
 **Public repo:** https://github.com/Omooii/Laris
 **Track:** #BuildHybridAI 2026 (Google Firebase)
 
